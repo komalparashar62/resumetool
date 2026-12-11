@@ -17,7 +17,7 @@ export async function saveDiscoveredToJobs(d: DiscoveredJob): Promise<string> {
   } catch (e) {
     if (e instanceof ApiError && e.code === "url_extraction_failed") {
       if (!description) {
-        throw new ApiError("url_extraction_failed", `${e.message} CareerOS has no stored description for this result — open the original link, copy the description and use Job Intelligence → Add job.`, 422);
+        throw new ApiError("url_extraction_failed", `${e.message} CareerOS has no stored description for this result — open the original link, copy the description and use Jobs → Add job.`, 422);
       }
       res = await api("/api/jobs", { method: "POST", body: { ...base, url, text: description } });
     } else throw e;

@@ -89,7 +89,7 @@ export function JobOutreach({ jobId, evidence, aiConfigured }: { jobId: string; 
   );
 }
 
-/** Application Studio → Outreach: all drafts across jobs plus a composer with a job selector. */
+/** Resumes & writing → Outreach: all drafts across jobs plus a composer with a job selector. */
 export function OutreachLibrary({ jobs, evidence, aiConfigured }: { jobs: JobOption[]; evidence: EvidenceOption[]; aiConfigured: boolean }) {
   const [jobFilter, setJobFilter] = useState("");
   const { data, error, isLoading, mutate } = useApi<{ drafts: Family[] }>(`/api/outreach${jobFilter ? `?jobId=${jobFilter}` : ""}`);

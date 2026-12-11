@@ -1,5 +1,5 @@
 /**
- * Pure, DB-free helpers for the Career Profile area (unit-testable).
+ * Pure, DB-free helpers for the Career profile area (unit-testable).
  * Deterministic guards around AI output live here: quote verification, number stripping, launch detection.
  */
 import { locateQuote } from "../../scoring/spans";

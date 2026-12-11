@@ -134,7 +134,7 @@ export function runExtractionChecks(input: ExtractionInput): FormatValidation {
   const phone = content.contact.phone?.trim();
   if (email && !exNorm.replace(/\s/g, "").includes(email.toLowerCase())) contactProblems.push(`email "${email}" not found intact`);
   if (phone && !digits(extracted).includes(digits(phone))) contactProblems.push(`phone "${phone}" not found intact`);
-  if (!email && !phone) add("contact_integrity", "Contact details", "warn", true, "No email or phone on the resume. Add them in Career Profile.");
+  if (!email && !phone) add("contact_integrity", "Contact details", "warn", true, "No email or phone on the resume. Add them in Career profile.");
   else if (contactProblems.length) add("contact_integrity", "Contact details", "fail", true, contactProblems.join("; ") + ".");
   else add("contact_integrity", "Contact details", "pass", true, "Email/phone present in the body text and intact.");
 

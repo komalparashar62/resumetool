@@ -5,7 +5,7 @@ export default async function GrowthPage() {
   await requireUser();
   return (
     <HubPage
-      title="Career Growth"
+      title="Growth"
       description="See which skills your saved jobs ask for, plan learning, track goals and ask the career assistant. Learning progress never becomes professional experience or evidence."
       links={[
         { href: "/growth/gaps", title: "Skill gaps", description: "Requirement frequency across saved jobs with skill vs documentation gaps, denominators and filters." },

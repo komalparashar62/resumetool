@@ -17,25 +17,48 @@ interface RunResponse {
   errors: SourceError[];
 }
 
-function RunSummary({ r }: { r: RunResponse }) {
+function RunSummary({ r, companies }: { r: RunResponse; companies: number }) {
+  const [showErrors, setShowErrors] = useState(false);
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-sm text-slate-700" role="status">
-        {r.fetched} fetched · {r.matched} matched filters · <b>{r.inserted} new</b> · {r.refreshed} already known · {r.duplicates} duplicate(s) skipped
-      </p>
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1" role="status">
+        <p className="text-[15px] font-semibold text-slate-900">
+          <span className="tabular">{r.results.length}</span> matching job{r.results.length === 1 ? "" : "s"}
+        </p>
+        <p className="tabular text-[12.5px] text-slate-500">
+          {companies ? `from ${companies} compan${companies === 1 ? "y" : "ies"}` : ""}{r.fetched > r.matched ? `, ${r.fetched - r.matched} removed by your filters` : ""}
+        </p>
+        <span className="tabular rounded-full bg-emerald-50 px-2 py-0.5 text-[12px] font-medium text-emerald-800 ring-1 ring-inset ring-emerald-200">{r.inserted} new</span>
+        {r.refreshed > 0 && <span className="tabular rounded-full bg-slate-100 px-2 py-0.5 text-[12px] text-slate-600">{r.refreshed} seen before</span>}
+        {r.duplicates > 0 && <span className="tabular rounded-full bg-slate-100 px-2 py-0.5 text-[12px] text-slate-600">{r.duplicates} duplicates skipped</span>}
+      </div>
       {r.errors.length > 0 && (
-        <Notice tone="amber" title={r.inserted || r.refreshed ? "Some sources failed (partial results)" : "Sources failed"}>
-          <ul className="list-disc pl-5">
-            {r.errors.map((e, i) => (
-              <li key={i}>
-                <b>{e.source}</b>: {e.message}
-              </li>
-            ))}
-          </ul>
+        <Notice tone="amber" title={`${r.errors.length} source${r.errors.length === 1 ? "" : "s"} could not be read${r.inserted || r.refreshed ? ", so results are partial" : ""}`}>
+          <button type="button" className="underline" onClick={() => setShowErrors((v) => !v)} aria-expanded={showErrors}>
+            {showErrors ? "Hide details" : "Show details"}
+          </button>
+          {showErrors && (
+            <ul className="mt-1 list-disc pl-5">
+              {r.errors.map((e, i) => (
+                <li key={i}>
+                  <b>{e.source}</b>: {e.message}
+                </li>
+              ))}
+            </ul>
+          )}
         </Notice>
       )}
     </div>
   );
+}
+
+const SPEC_KEY = "careeros.discover.lastSearch";
+
+/** Titles containing the exact phrase you searched come first, then the most recently posted. */
+function rankResults(jobs: DiscoveredJob[], query: string): DiscoveredJob[] {
+  const phrase = query.trim().toLowerCase().replace(/\s+/g, " ");
+  const exact = (j: DiscoveredJob) => (phrase && j.title.toLowerCase().replace(/[^a-z0-9]+/g, " ").includes(phrase.replace(/[^a-z0-9]+/g, " ").trim()) ? 1 : 0);
+  return [...jobs].sort((a, b) => exact(b) - exact(a) || (b.postedAt ?? "").localeCompare(a.postedAt ?? ""));
 }
 
 function SearchTab({ onDone }: { onDone: () => void }) {
@@ -44,9 +67,30 @@ function SearchTab({ onDone }: { onDone: () => void }) {
   const [result, setResult] = useState<RunResponse | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [saveOpen, setSaveOpen] = useState(false);
+  const prefs = useApi<{ preferences: { targetRoles: string[] } }>("/api/preferences");
+  const roles = prefs.data?.preferences.targetRoles ?? [];
+
+  // Come back to the last search you ran on this device.
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(SPEC_KEY);
+      if (saved) setSpec({ ...EMPTY_SPEC, ...(JSON.parse(saved) as SearchSpec) });
+    } catch {
+      /* ignore a damaged saved search */
+    }
+  }, []);
+  useEffect(() => {
+    if (!spec.query && roles[0]) setSpec((s) => (s.query ? s : { ...s, query: roles[0] }));
+  }, [roles.join("|")]);
+
   const run = async () => {
     setRunning(true);
     setError(null);
+    try {
+      localStorage.setItem(SPEC_KEY, JSON.stringify(spec));
+    } catch {
+      /* storage full or blocked: searching still works */
+    }
     try {
       const r = await api<RunResponse>("/api/discover", { method: "POST", body: spec });
       setResult(r);
@@ -57,33 +101,53 @@ function SearchTab({ onDone }: { onDone: () => void }) {
       setRunning(false);
     }
   };
+  const nothingChosen = !spec.sources.length;
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,26rem)_1fr]">
-      <Section title="Search">
-        <SearchSpecEditor value={spec} onChange={setSpec} />
-        <div className="mt-4 flex flex-wrap gap-2">
-          <Button variant="primary" loading={running} onClick={run} disabled={!spec.sources.length}>
-            Search
-          </Button>
-          <Button onClick={() => setSaveOpen(true)} disabled={!spec.sources.length}>
+    <div className="flex flex-col gap-6">
+      <section aria-label="Search" className="rounded-xl border border-slate-200 bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!nothingChosen && !running) void run();
+          }}
+        >
+          <SearchSpecEditor
+            value={spec}
+            onChange={setSpec}
+            suggestions={roles.slice(0, 4)}
+            submit={
+              <Button type="submit" variant="primary" loading={running} disabled={nothingChosen} className="h-10 px-5 text-[14px]">
+                Search
+              </Button>
+            }
+          />
+        </form>
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+          <p className="max-w-2xl text-[12px] text-slate-500">
+            {nothingChosen ? "Pick at least one company or source to search. " : ""}CareerOS reads public employer job boards and the services you connect. It never scrapes LinkedIn, Indeed or Glassdoor; add those postings yourself under Add manually.
+          </p>
+          <Button onClick={() => setSaveOpen(true)} disabled={nothingChosen}>
             Save this search
           </Button>
         </div>
-        <p className="mt-3 text-xs text-slate-500">
-          CareerOS uses permitted job APIs, public employer job boards and your search provider only. It never scrapes LinkedIn, Indeed or Glassdoor — open those links yourself and add them manually.
-        </p>
-      </Section>
-      <Section title="Results of this search">
-        {running && <LoadingState label="Searching sources…" />}
+      </section>
+
+      <section aria-label="Results of this search" className="flex flex-col gap-3">
+        {running && <LoadingState label={`Reading ${spec.boardTokens.length} company job boards…`} />}
         {!!error && <ErrorState error={error} onRetry={run} />}
         {result && !running && (
-          <div className="flex flex-col gap-3">
-            <RunSummary r={result} />
-            <ResultsList jobs={result.results} onChanged={onDone} emptyText="No results matched your filters." />
+          <>
+            <RunSummary r={result} companies={spec.boardTokens.length} />
+            <ResultsList jobs={rankResults(result.results, spec.query)} onChanged={onDone} emptyText="Nothing matched. Try fewer words, another city, or more companies." />
+          </>
+        )}
+        {!result && !running && !error && (
+          <div className="rounded-xl border border-dashed border-emerald-200 bg-emerald-50/40 px-6 py-8 text-center">
+            <p className="text-[14px] font-medium text-slate-900">Pick a role and some companies, then search</p>
+            <p className="mx-auto mt-1 max-w-md text-[13px] text-slate-600">Results are saved, so you can come back to them under All results and save the good ones to Jobs.</p>
           </div>
         )}
-        {!result && !running && !error && <p className="text-sm text-slate-600">Choose sources and filters, then click Search. Results are saved so you can come back to them.</p>}
-      </Section>
+      </section>
       <SaveSearchDialog open={saveOpen} onClose={() => setSaveOpen(false)} spec={spec} onSaved={onDone} />
     </div>
   );
@@ -209,14 +273,14 @@ export function DiscoverWorkspace() {
   const bump = () => setVersion((v) => v + 1);
   return (
     <div>
-      <PageHeader title="Discover" description="Find opportunities from permitted job APIs, public employer boards and web search. Every result keeps its source, original link and verification status." />
+      <PageHeader title="Find jobs" description="Search live job boards at companies you choose, plus Adzuna and web search once connected. Every result keeps its source, original link and whether the posting is confirmed." />
       <Tabs
         label="Discover sections"
         active={tab}
         onChange={setTab}
         tabs={[
           { id: "search", label: "Search" },
-          { id: "results", label: "Results" },
+          { id: "results", label: "All results" },
           { id: "saved", label: "Saved searches & alerts" },
           { id: "manual", label: "Add manually" },
         ]}

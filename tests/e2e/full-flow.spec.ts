@@ -56,7 +56,7 @@ test("first-run setup, full application flow and every main screen", async ({ pa
   await page.getByLabel("Password").fill(PASSWORD);
   await page.getByRole("button", { name: /create|set up|start/i }).click();
   await page.waitForURL(/\/onboarding/);
-  await expect(page.getByText(/TEST MODE/)).toBeVisible();
+  await expect(page.getByText(/test mode/i).first()).toBeVisible();
 
   // --- Career facts (created as drafts, then explicitly approved) ---
   await seedApprovedProfile(page.request);
@@ -124,7 +124,7 @@ test("first-run setup, full application flow and every main screen", async ({ pa
 
   // --- Home shows the work ---
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: /Welcome, E2E Tester/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Good (morning|afternoon|evening), E2E/ })).toBeVisible();
   await expect(page.getByText("Hiring manager", { exact: false }).first()).toBeVisible();
 
   // --- Every main screen renders without errors ---

@@ -3,14 +3,13 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { RunPanel } from "@/components/run/RunPanel";
-import { Badge, Button, ButtonLink, ConfirmDialog, Dialog, EmptyState, ErrorState, Field, FixtureLabel, Input, KeyValue, LoadingState, Notice, Section, Select, StaleBadge, TaskStatusBadge, formatDate, toast } from "@/components/ui";
+import { Badge, Button, ButtonLink, ConfirmDialog, Dialog, EmptyState, ErrorState, Field, FixtureLabel, InfoTip, Input, KeyValue, LoadingState, Notice, Section, Select, StaleBadge, TaskStatusBadge, cx, formatDate, toast } from "@/components/ui";
 import { ApiError, api, errorMessage } from "@/lib/client/api";
 import { LOCALE_SEEDS } from "@/lib/seed/locales";
 import { DuplicateDialog } from "./DuplicateDialog";
-import { EligBadge, MATCH_LABEL, PrefBadge, ScoreCard, pct, type Tone } from "./shared";
+import { EligBadge, MATCH_LABEL, PrefBadge, pct } from "./shared";
 import { useJobWorkspace, type Workspace } from "./workspace";
 
-const REC_TONE: Record<string, Tone> = { "Strong alignment": "green", "Potential stretch": "amber", "Lower alignment": "neutral", "Verify requirements": "amber", "Check eligibility before applying": "red", "Not enough evidence": "neutral" };
 
 export function JobOverview({ jobId }: { jobId: string }) {
   const router = useRouter();
@@ -48,8 +47,7 @@ export function JobOverview({ jobId }: { jobId: string }) {
   const blockers = elig.filter((e) => e.nonNegotiable && e.state === "does_not_meet");
 
   return (
-    <div className="space-y-4">
-      <RunPanel jobId={jobId} />
+    <div className="space-y-6">
       {ai.isFixture && <FixtureLabel isFixture />}
       {job.archivedAt && (
         <Notice tone="neutral" title="Archived">
@@ -84,28 +82,6 @@ export function JobOverview({ jobId }: { jobId: string }) {
         </Notice>
       )}
 
-      <div className="flex flex-wrap items-center gap-2">
-        <Button variant="primary" onClick={analyse} loading={busy === "analyse"} disabled={!!busy} title={ai.configured ? undefined : "AI provider not configured"}>
-          {analysis ? "Rerun matching" : "Analyse job"}
-        </Button>
-        <Button onClick={rescore} loading={busy === "rescore"} disabled={!!busy || !data.requirements.length} title="Recalculate scores from current requirements and match states without AI">
-          Recalculate scores
-        </Button>
-        <ButtonLink href={`/jobs/${jobId}/analysis`}>Open JD analysis</ButtonLink>
-        <Button variant="ghost" onClick={() => setEditOpen(true)}>
-          Edit details
-        </Button>
-        <Button variant="ghost" onClick={() => act("archive", () => api(`/api/jobs/${jobId}`, { method: "PATCH", body: { archived: !job.archivedAt } }), job.archivedAt ? "Job restored" : "Job archived")} loading={busy === "archive"} disabled={!!busy}>
-          {job.archivedAt ? "Unarchive" : "Archive"}
-        </Button>
-        <Button variant="ghost" className="text-red-700" onClick={() => setConfirmDelete(true)}>
-          Delete
-        </Button>
-        {!ai.configured && <span className="text-xs text-amber-800">AI provider not configured — manual analysis available.</span>}
-      </div>
-
-      <LocationConfirm data={data} onSaved={() => mutate()} />
-
       {!analysis ? (
         <EmptyState
           title="Not analysed yet"
@@ -116,7 +92,7 @@ export function JobOverview({ jobId }: { jobId: string }) {
           }
           action={
             <>
-              <Button variant="primary" onClick={analyse} loading={busy === "analyse"} disabled={!!busy}>
+              <Button variant="primary" onClick={analyse} loading={busy === "analyse"} disabled={!!busy || !ai.configured} title={ai.configured ? undefined : "AI provider not configured"}>
                 Analyse job
               </Button>
               <ButtonLink href={`/jobs/${jobId}/analysis`}>Add requirements manually</ButtonLink>
@@ -124,91 +100,46 @@ export function JobOverview({ jobId }: { jobId: string }) {
           }
         />
       ) : (
-        <>
-          <Section
-            title="Fit overview"
-            description="Job fit, assessment coverage, eligibility and keyword coverage are separate measures. They are decision aids with configurable thresholds — not a prediction of being hired."
-            actions={
-              <div className="flex flex-wrap items-center gap-2">
-                <StaleBadge stale={analysis.stale} />
-                <span className="text-xs text-slate-500">
-                  Analysis v{analysis.version} · {formatDate(analysis.createdAt, true)}
-                </span>
-              </div>
-            }
-          >
-            {analysis.stale && (
-              <div className="mb-3">
-                <Notice tone="amber" title="Inputs changed since this analysis">
-                  Your evidence, the job description, the confirmed location or the requirements changed. The previous results are kept. Use “Rerun matching” (AI) or “Recalculate scores” (no AI) when ready.
-                </Notice>
-              </div>
-            )}
-            {outdatedJd && (
-              <div className="mb-3">
-                <Notice tone="amber">This analysis was made for an earlier JD version. Rerun matching to analyse the current version.</Notice>
-              </div>
-            )}
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <ScoreCard
-                label="Job fit"
-                value={analysis.fitScore === null ? "Not enough evidence" : pct(analysis.fitScore)}
-                tone={analysis.fitScore === null ? "neutral" : analysis.fitScore >= thresholds.strong ? "green" : analysis.fitScore >= thresholds.stretch ? "amber" : "neutral"}
-                sub={analysis.config.fit ? `Weighted over assessed requirements (${analysis.config.fit.counts.supported ?? 0} supported, ${analysis.config.fit.counts.partial ?? 0} partial, ${analysis.config.fit.counts.none ?? 0} no evidence, ${analysis.config.fit.counts.contradicted ?? 0} contradicted)` : null}
-              />
-              <ScoreCard
-                label="Assessment coverage"
-                value={pct(analysis.assessmentCoverage)}
-                tone={analysis.assessmentCoverage !== null && analysis.assessmentCoverage < thresholds.coverageWarning ? "amber" : "neutral"}
-                sub={`${analysis.config.fit?.counts.unknown ?? 0} requirement(s) unknown / not assessable (excluded from fit)`}
-              />
-              <ScoreCard
-                label="Eligibility"
-                value={elig.length ? (blockers.length ? "Blocker found" : eligCounts.unknown ? "Unknowns" : "No blockers") : "No hard conditions"}
-                tone={blockers.length ? "red" : eligCounts.unknown ? "amber" : "neutral"}
-                sub={elig.length ? `${eligCounts.meets} meet · ${eligCounts.unknown} unknown · ${eligCounts.does_not_meet} do not meet` : "No explicit hard conditions were identified."}
-              />
-              <ScoreCard
-                label="Keyword coverage"
-                value={analysis.keywordCoverage?.percent != null ? pct(analysis.keywordCoverage.percent) : "No resume yet"}
-                sub={
-                  analysis.keywordCoverage
-                    ? `${analysis.keywordCoverage.matched}/${analysis.keywordCoverage.total} terms in the latest resume · mandatory ${analysis.keywordCoverage.mandatory.matched}/${analysis.keywordCoverage.mandatory.total}, preferred ${analysis.keywordCoverage.preferred.matched}/${analysis.keywordCoverage.preferred.total}`
-                    : "Measured against the latest resume draft for this job once one exists."
-                }
-              />
-            </div>
-            {analysis.assessmentCoverage !== null && analysis.assessmentCoverage < thresholds.coverageWarning && (
-              <div className="mt-3">
-                <Notice tone="amber" title="Low confidence">
-                  Only {pct(analysis.assessmentCoverage)} of the requirement weight could be assessed (threshold {thresholds.coverageWarning}%). Document more evidence or verify unknown requirements.
-                </Notice>
-              </div>
-            )}
-            {analysis.fitScore === null && (
-              <div className="mt-3">
-                <Notice tone="neutral" title="Not enough evidence">
-                  No requirement could be assessed against your approved evidence. Add or approve evidence in your Career Profile, or set match states manually.
-                </Notice>
-              </div>
-            )}
-            {analysis.recommendation && (
-              <div className="mt-3 rounded-md border border-slate-200 bg-slate-50 p-3">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-sm font-medium text-slate-700">Recommendation:</span>
-                  <Badge tone={REC_TONE[analysis.recommendation] ?? "neutral"}>{analysis.recommendation}</Badge>
-                </div>
-                <p className="mt-1 text-sm text-slate-700">{analysis.recommendationReason}</p>
-                <p className="mt-1 text-xs text-slate-500">
-                  Thresholds: strong ≥ {thresholds.strong}%, stretch ≥ {thresholds.stretch}%, low-confidence below {thresholds.coverageWarning}% coverage (configurable in Settings). Not a hiring prediction — you can apply regardless.
-                </p>
-              </div>
-            )}
-            <p className="mt-2 text-xs text-slate-500">
-              {analysis.model ? `Matching model: ${analysis.model}` : "Manual match states (no AI)"} · {analysis.promptVersion} · {analysis.config.kind === "ai" ? "AI matching" : analysis.config.kind === "rescore" ? "Recalculated" : "Manual"}
-            </p>
-          </Section>
+        <Verdict
+          analysis={analysis}
+          thresholds={thresholds}
+          elig={elig}
+          eligCounts={eligCounts}
+          blockers={blockers.length}
+          outdatedJd={!!outdatedJd}
+          actions={
+            <>
+              <Button variant="primary" onClick={analyse} loading={busy === "analyse"} disabled={!!busy} title={ai.configured ? undefined : "AI provider not configured"}>
+                Rerun matching
+              </Button>
+              <Button onClick={rescore} loading={busy === "rescore"} disabled={!!busy || !data.requirements.length} title="Recalculate scores from current requirements and match states without AI">
+                Recalculate
+              </Button>
+              <ButtonLink href={`/jobs/${jobId}/analysis`}>Requirements</ButtonLink>
+            </>
+          }
+        />
+      )}
 
+      <div className="flex flex-wrap items-center gap-1 text-[13px]">
+        <Button variant="ghost" onClick={() => setEditOpen(true)}>
+          Edit details
+        </Button>
+        <Button variant="ghost" onClick={() => act("archive", () => api(`/api/jobs/${jobId}`, { method: "PATCH", body: { archived: !job.archivedAt } }), job.archivedAt ? "Job restored" : "Job archived")} loading={busy === "archive"} disabled={!!busy}>
+          {job.archivedAt ? "Unarchive" : "Archive"}
+        </Button>
+        <Button variant="ghost" className="text-red-700 hover:text-red-800" onClick={() => setConfirmDelete(true)}>
+          Delete
+        </Button>
+        {!ai.configured && <span className="ml-2 text-[12px] text-amber-800">No AI provider: requirements and scores can still be set by hand.</span>}
+      </div>
+
+      <RunPanel jobId={jobId} />
+
+      <LocationConfirm data={data} onSaved={() => mutate()} />
+
+      {analysis && (
+        <>
           <div className="grid gap-4 lg:grid-cols-2">
             <Section title="Key strengths">
               {analysis.strengths.length ? (
@@ -241,7 +172,7 @@ export function JobOverview({ jobId }: { jobId: string }) {
             </Section>
           </div>
 
-          <Section title="Eligibility" description="Explicit hard conditions only. Unknown (for example sponsorship) is neither a rejection nor a confirmation. Override on the JD Analysis tab.">
+          <Section title="Eligibility" info="Explicit hard conditions only. Unknown (for example sponsorship) is neither a rejection nor a confirmation. Override on the JD Analysis tab.">
             {elig.length ? (
               <ul className="space-y-2">
                 {elig.map((e, i) => (
@@ -263,7 +194,7 @@ export function JobOverview({ jobId }: { jobId: string }) {
             )}
           </Section>
 
-          <Section title="Career preferences" description="Compared with your saved preferences. Shown separately from job fit; unknowns are never guessed.">
+          <Section title="Career preferences" info="Compared with your saved preferences. Shown separately from job fit; unknowns are never guessed.">
             <ul className="divide-y divide-slate-100 text-sm">
               {analysis.preferenceFit.map((p) => (
                 <li key={p.factor} className="grid gap-1 py-2 sm:grid-cols-[10rem_1fr_1fr_auto] sm:items-center">
@@ -357,7 +288,7 @@ function RedFlagsPanel({ analysis }: { analysis: NonNullable<Workspace["analysis
   const explicit = analysis.redFlags.filter((f) => f.kind === "explicit");
   const inferred = analysis.redFlags.filter((f) => f.kind !== "explicit");
   return (
-    <Section title="JD red flags" description="Explicit flags quote the job description verbatim. Interpretations are inferences and are labelled as such.">
+    <Section title="JD red flags" info="Explicit flags quote the job description verbatim. Interpretations are inferences and are labelled as such.">
       {!analysis.redFlags.length ? (
         <p className="text-sm text-slate-500">{analysis.config.kind === "ai" ? "No red flags identified." : "Red flags are identified during AI matching."}</p>
       ) : (
@@ -425,7 +356,7 @@ function LocationConfirm({ data, onSaved }: { data: Workspace; onSaved: () => vo
       </Section>
     );
   return (
-    <Section title="Confirm target location" description="Required before country-specific resume export. Until confirmed, drafts use the generic profile.">
+    <Section title="Confirm target location" info="Required before a country-specific resume export. Until confirmed, drafts use the generic profile.">
       {job.locations.length > 1 && <p className="mb-2 text-sm text-amber-800">This job lists several locations — pick the one you are applying for.</p>}
       {!job.locations.length && !job.locationText && <p className="mb-2 text-sm text-amber-800">No location is stated in the job description — enter the location you are applying for.</p>}
       {job.metadata.countryCodeSuggestion && <p className="mb-2 text-xs text-slate-600">Suggested country profile: {job.metadata.countryCodeSuggestion} (suggestion only — please confirm).</p>}
@@ -588,5 +519,155 @@ function EditJobDialog({ data, onClose, onSaved }: { data: Workspace; onClose: (
       <p className="mt-2 text-xs text-slate-500">Edited fields are kept when requirements are re-extracted. Location is confirmed separately.</p>
       {err && <p className="mt-2 text-sm text-red-700" role="alert">{err}</p>}
     </Dialog>
+  );
+}
+
+type AnalysisData = NonNullable<Workspace["analysis"]>;
+
+const SEGMENTS: { key: string; label: string; cls: string }[] = [
+  { key: "supported", label: "Supported", cls: "bg-emerald-500" },
+  { key: "partial", label: "Partial", cls: "bg-amber-400" },
+  { key: "none", label: "No evidence", cls: "bg-rose-300" },
+  { key: "contradicted", label: "Contradicted", cls: "bg-red-600" },
+  { key: "unknown", label: "Unknown", cls: "bg-slate-200" },
+];
+
+/** The answer first: job fit, the recommendation, and how your evidence covers the requirements. */
+function Verdict({
+  analysis,
+  thresholds,
+  elig,
+  eligCounts,
+  blockers,
+  outdatedJd,
+  actions,
+}: {
+  analysis: AnalysisData;
+  thresholds: { strong: number; stretch: number; coverageWarning: number };
+  elig: AnalysisData["eligibility"];
+  eligCounts: { meets: number; unknown: number; does_not_meet: number };
+  blockers: number;
+  outdatedJd: boolean;
+  actions: React.ReactNode;
+}) {
+  const counts = analysis.config.fit?.counts ?? {};
+  const total = SEGMENTS.reduce((n, s) => n + (counts[s.key] ?? 0), 0);
+  const fit = analysis.fitScore;
+  const band = fit === null ? null : fit >= thresholds.strong ? "Strong fit" : fit >= thresholds.stretch ? "Stretch" : "Lower fit";
+  const lowCoverage = analysis.assessmentCoverage !== null && analysis.assessmentCoverage < thresholds.coverageWarning;
+  const kw = analysis.keywordCoverage;
+  const bandTone = fit === null ? "text-slate-400" : fit >= thresholds.strong ? "text-emerald-600" : fit >= thresholds.stretch ? "text-amber-600" : "text-rose-600";
+  const bandChip = fit === null ? "bg-slate-100 text-slate-700" : fit >= thresholds.strong ? "bg-emerald-50 text-emerald-800 ring-1 ring-inset ring-emerald-200" : fit >= thresholds.stretch ? "bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-200" : "bg-rose-50 text-rose-800 ring-1 ring-inset ring-rose-200";
+  return (
+    <section aria-labelledby="verdict-h" className="rounded-xl border border-slate-200">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-3">
+        <h2 id="verdict-h" className="flex items-center gap-1.5 text-[13px] font-medium text-slate-900">
+          Fit verdict
+          <InfoTip label="About the fit verdict">
+            Job fit, assessment coverage, eligibility and keyword coverage are separate measures. They are decision aids with thresholds you can change in Settings (strong ≥ {thresholds.strong}%, stretch ≥ {thresholds.stretch}%), not a prediction of being hired. You can apply regardless.
+          </InfoTip>
+          <StaleBadge stale={analysis.stale} />
+        </h2>
+        <div className="flex flex-wrap items-center gap-2">{actions}</div>
+      </div>
+
+      {(analysis.stale || outdatedJd) && (
+        <div className="px-5 pt-4">
+          {analysis.stale ? (
+            <Notice tone="amber" title="Inputs changed since this analysis">
+              Your evidence, the job description, the confirmed location or the requirements changed. The previous results are kept. Use “Rerun matching” (AI) or “Recalculate” (no AI) when ready.
+            </Notice>
+          ) : (
+            <Notice tone="amber">This analysis was made for an earlier JD version. Rerun matching to analyse the current version.</Notice>
+          )}
+        </div>
+      )}
+
+      <div className="grid gap-8 px-5 py-5 lg:grid-cols-[minmax(0,1fr)_260px]">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-end gap-x-5 gap-y-2">
+            <p className={cx("tabular text-[56px] font-semibold leading-none tracking-tight", bandTone)}>
+              {fit === null ? "—" : `${Math.round(fit)}`}
+              {fit !== null && <span className="ml-0.5 text-[28px] font-medium opacity-60">%</span>}
+            </p>
+            <div className="pb-1">
+              <p className="flex items-center gap-2 text-[13px] text-slate-500">
+                Job fit
+                {band && <span className={cx("rounded-md px-1.5 py-0.5 text-[11.5px] font-medium", bandChip)}>{band}</span>}
+              </p>
+              {analysis.recommendation && (
+                <p className="mt-0.5 text-[17px] font-semibold tracking-tight text-slate-900">{analysis.recommendation}</p>
+              )}
+            </div>
+          </div>
+          {fit === null && <p className="mt-2 text-[13px] text-slate-600">No requirement could be assessed against your approved evidence. Add or approve evidence in your Career profile, or set match states by hand.</p>}
+          {analysis.recommendationReason && <p className="mt-3 max-w-[62ch] text-[14px] leading-relaxed text-slate-700">{analysis.recommendationReason}</p>}
+
+          {total > 0 && (
+            <div className="mt-6">
+              <p className="mb-2 text-[12px] text-slate-500">
+                How your evidence covers the <span className="tabular">{total}</span> requirements
+              </p>
+              <div className="flex h-2.5 w-full gap-0.5 overflow-hidden rounded-full" role="img" aria-label={SEGMENTS.filter((s) => counts[s.key]).map((s) => `${counts[s.key]} ${s.label.toLowerCase()}`).join(", ")}>
+                {SEGMENTS.filter((s) => counts[s.key]).map((s) => (
+                  <span key={s.key} className={cx("h-full first:rounded-l-full last:rounded-r-full", s.cls)} style={{ flexGrow: counts[s.key] }} />
+                ))}
+              </div>
+              <ul className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-slate-600">
+                {SEGMENTS.filter((s) => counts[s.key]).map((s) => (
+                  <li key={s.key} className="flex items-center gap-1.5">
+                    <span aria-hidden className={cx("h-2 w-2 rounded-full", s.cls)} />
+                    <span className="tabular font-medium text-slate-900">{counts[s.key]}</span> {s.label.toLowerCase()}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+
+        <dl className="flex flex-col divide-y divide-indigo-100 self-start rounded-lg bg-indigo-50/60 px-4 text-[13px]">
+          <div className="py-3">
+            <dt className="flex items-center gap-1 text-slate-500">
+              Assessment coverage
+              <InfoTip label="About assessment coverage">
+                Share of requirement weight that could be judged from your approved evidence. Unknown or unassessable requirements are left out of job fit. Below {thresholds.coverageWarning}% the fit score is low-confidence.
+              </InfoTip>
+            </dt>
+            <dd className="tabular mt-0.5 text-[15px] font-semibold text-slate-900">{pct(analysis.assessmentCoverage)}</dd>
+            {lowCoverage && <dd className="mt-0.5 text-[12px] text-amber-800">Low confidence: document more evidence or verify unknowns.</dd>}
+          </div>
+          <div className="py-3">
+            <dt className="flex items-center gap-1 text-slate-500">
+              Eligibility
+              <InfoTip label="About eligibility">Explicit hard conditions only, such as work authorisation. Unknown is neither a rejection nor a confirmation.</InfoTip>
+            </dt>
+            <dd className={cx("mt-0.5 text-[15px] font-semibold", blockers ? "text-red-700" : "text-slate-900")}>
+              {elig.length ? (blockers ? "Blocker found" : eligCounts.unknown ? "Unknowns to check" : "No blockers") : "No hard conditions"}
+            </dd>
+            {elig.length > 0 && (
+              <dd className="tabular mt-0.5 text-[12px] text-slate-500">
+                {eligCounts.meets} met, {eligCounts.unknown} unknown, {eligCounts.does_not_meet} not met
+              </dd>
+            )}
+          </div>
+          <div className="py-3">
+            <dt className="flex items-center gap-1 text-slate-500">
+              Keyword coverage
+              <InfoTip label="About keyword coverage">Job terms found in the latest resume draft for this job, split into mandatory and preferred terms.</InfoTip>
+            </dt>
+            <dd className="tabular mt-0.5 text-[15px] font-semibold text-slate-900">{kw?.percent != null ? pct(kw.percent) : "No resume yet"}</dd>
+            {kw && (
+              <dd className="tabular mt-0.5 text-[12px] text-slate-500">
+                {kw.matched} of {kw.total} terms, mandatory {kw.mandatory.matched}/{kw.mandatory.total}
+              </dd>
+            )}
+          </div>
+        </dl>
+      </div>
+
+      <p className="tabular border-t border-slate-100 px-5 py-2.5 text-[12px] text-slate-400">
+        Analysis v{analysis.version}, {formatDate(analysis.createdAt, true)}. {analysis.model ? `Matched by ${analysis.model}` : "Manual match states, no AI"} ({analysis.config.kind === "ai" ? "AI matching" : analysis.config.kind === "rescore" ? "recalculated" : "manual"}).
+      </p>
+    </section>
   );
 }

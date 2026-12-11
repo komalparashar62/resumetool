@@ -12,7 +12,7 @@ import { getOwned } from "../ownership";
 import { getPreferences } from "../settings";
 import { aggregateSkillGaps, DEFAULT_GAP_CATEGORIES, type AggJob, type AggMatch, type AggRequirement, type AggregateOptions } from "../../learning/aggregate";
 
-export const LEARNING_DISCLAIMER = "Completing learning tasks records your progress only. It does not create professional experience or evidence — add evidence in your Career Profile only for work you have actually done.";
+export const LEARNING_DISCLAIMER = "Completing learning tasks records your progress only. It does not create professional experience or evidence — add evidence in your Career profile only for work you have actually done.";
 
 // ── Skill gaps ───────────────────────────────────────────────────────────
 

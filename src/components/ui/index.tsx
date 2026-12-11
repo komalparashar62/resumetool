@@ -5,6 +5,9 @@
  */
 import React, { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Info, X } from "lucide-react";
+import { TONE_TILE, sectionFor } from "@/components/shell/sections";
 
 export function cx(...c: (string | false | null | undefined)[]) {
   return c.filter(Boolean).join(" ");
@@ -12,12 +15,12 @@ export function cx(...c: (string | false | null | undefined)[]) {
 
 // ── Buttons ──────────────────────────────────────────────────────────────
 type BtnVariant = "primary" | "secondary" | "ghost" | "danger";
-const btnBase = "inline-flex items-center justify-center gap-1.5 rounded-md text-sm font-medium transition disabled:opacity-50 disabled:cursor-not-allowed";
+const btnBase = "inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-[13px] font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed";
 const btnVariants: Record<BtnVariant, string> = {
-  primary: "bg-indigo-600 text-white hover:bg-indigo-700 px-3 py-1.5",
-  secondary: "bg-white text-slate-800 border border-slate-300 hover:bg-slate-50 px-3 py-1.5",
-  ghost: "text-slate-700 hover:bg-slate-100 px-2 py-1",
-  danger: "bg-red-600 text-white hover:bg-red-700 px-3 py-1.5",
+  primary: "bg-indigo-600 px-3 text-white hover:bg-indigo-700",
+  secondary: "border border-slate-200 bg-white px-3 text-slate-800 hover:border-slate-300 hover:bg-slate-50",
+  ghost: "px-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900",
+  danger: "bg-red-600 px-3 text-white hover:bg-red-700",
 };
 
 export function Button({ variant = "secondary", loading, className, children, ...rest }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: BtnVariant; loading?: boolean }) {
@@ -46,7 +49,7 @@ export function Field({ label, hint, error, children, required, className }: { l
   const id = useId();
   return (
     <div className={cx("flex flex-col gap-1", className)}>
-      <label htmlFor={id} className="text-sm font-medium text-slate-700">
+      <label htmlFor={id} className="text-[13px] font-medium text-slate-700">
         {label}
         {required && <span className="text-red-600" aria-hidden> *</span>}
       </label>
@@ -61,7 +64,7 @@ export function Field({ label, hint, error, children, required, className }: { l
   );
 }
 
-const inputCls = "w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm placeholder:text-slate-400 focus:border-indigo-500";
+const inputCls = "w-full rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-sm text-slate-900 placeholder:text-slate-400 hover:border-slate-300 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100";
 export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(function Input({ className, ...rest }, ref) {
   return <input ref={ref} className={cx(inputCls, className)} {...rest} />;
 });
@@ -112,25 +115,39 @@ export function TagInput({ value, onChange, placeholder, id }: { value: string[]
 
 // ── Layout ───────────────────────────────────────────────────────────────
 export function PageHeader({ title, description, actions }: { title: string; description?: React.ReactNode; actions?: React.ReactNode }) {
+  const section = sectionFor(usePathname() ?? "/");
+  const Icon = section?.icon;
   return (
-    <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
-      <div>
-        <h1 className="text-xl font-semibold text-slate-900">{title}</h1>
-        {description && <p className="mt-1 max-w-3xl text-sm text-slate-600">{description}</p>}
+    <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
+      <div className="flex min-w-0 items-start gap-3">
+        {section && Icon && (
+          <span aria-hidden className={cx("mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-lg", TONE_TILE[section.tone])}>
+            <Icon size={18} strokeWidth={1.9} />
+          </span>
+        )}
+        <div className="min-w-0">
+          <h1 className="text-[22px] font-semibold tracking-tight text-slate-900">{title}</h1>
+          {description && <p className="mt-1 max-w-2xl text-[13px] text-slate-500">{description}</p>}
+        </div>
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
   );
 }
 
-export function Section({ title, description, actions, children, className }: { title?: string; description?: React.ReactNode; actions?: React.ReactNode; children: React.ReactNode; className?: string }) {
+export function Section({ title, description, info, actions, children, className }: { title?: string; description?: React.ReactNode; info?: React.ReactNode; actions?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
-    <section className={cx("rounded-lg border border-slate-200 bg-white p-4", className)}>
+    <section className={cx("rounded-lg border border-slate-200 bg-white p-5", className)}>
       {(title || actions) && (
-        <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
+        <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
           <div>
-            {title && <h2 className="text-base font-semibold text-slate-900">{title}</h2>}
-            {description && <p className="mt-0.5 text-sm text-slate-600">{description}</p>}
+            {title && (
+              <h2 className="flex items-center gap-1.5 text-[15px] font-semibold text-slate-900">
+                {title}
+                {info && <InfoTip label={`About ${title}`}>{info}</InfoTip>}
+              </h2>
+            )}
+            {description && <p className="mt-0.5 max-w-2xl text-[13px] text-slate-500">{description}</p>}
           </div>
           {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
         </div>
@@ -155,7 +172,7 @@ export function Tabs({ tabs, active, onChange, label }: { tabs: { id: string; la
     refs.current[n]?.focus();
   };
   return (
-    <div role="tablist" aria-label={label} className="mb-4 flex flex-wrap gap-1 border-b border-slate-200">
+    <div role="tablist" aria-label={label} className="mb-5 flex flex-wrap gap-x-1 border-b border-slate-200">
       {tabs.map((t, i) => (
         <button
           key={t.id}
@@ -170,10 +187,10 @@ export function Tabs({ tabs, active, onChange, label }: { tabs: { id: string; la
           tabIndex={active === t.id ? 0 : -1}
           onClick={() => onChange(t.id)}
           onKeyDown={(e) => onKey(e, i)}
-          className={cx("-mb-px border-b-2 px-3 py-2 text-sm", active === t.id ? "border-indigo-600 font-medium text-indigo-700" : "border-transparent text-slate-600 hover:text-slate-900")}
+          className={cx("-mb-px border-b-2 px-2.5 py-2 text-[13px] transition-colors", active === t.id ? "border-indigo-600 font-medium text-slate-900" : "border-transparent text-slate-500 hover:text-slate-900")}
         >
           {t.label}
-          {typeof t.count === "number" && <span className="ml-1 text-xs text-slate-500">({t.count})</span>}
+          {typeof t.count === "number" && <span className="tabular ml-1.5 rounded bg-slate-100 px-1 text-[11px] text-slate-500">{t.count}</span>}
         </button>
       ))}
     </div>
@@ -199,19 +216,19 @@ export function Dialog({ open, onClose, title, children, footer, wide }: { open:
   }, [open]);
   return (
     // m-auto restores the browser's centering of modal dialogs, which Tailwind's base styles (margin: 0) remove.
-    <dialog ref={ref} onClose={onClose} className={cx("m-auto rounded-lg p-0 shadow-xl backdrop:bg-slate-900/40", wide ? "w-[min(960px,95vw)]" : "w-[min(560px,95vw)]")} aria-labelledby="dialog-title">
+    <dialog ref={ref} onClose={onClose} className={cx("m-auto rounded-xl border border-slate-200 p-0 shadow-2xl shadow-slate-900/10 backdrop:bg-slate-900/30", wide ? "w-[min(960px,95vw)]" : "w-[min(560px,95vw)]")} aria-labelledby="dialog-title">
       {open && (
         <div className="flex max-h-[85vh] flex-col">
-          <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
-            <h2 id="dialog-title" className="text-base font-semibold">
+          <div className="flex items-center justify-between px-5 pb-2 pt-4">
+            <h2 id="dialog-title" className="text-[15px] font-semibold text-slate-900">
               {title}
             </h2>
-            <button type="button" onClick={onClose} className="rounded p-1 text-slate-500 hover:bg-slate-100" aria-label="Close dialog">
-              ✕
+            <button type="button" onClick={onClose} className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Close dialog">
+              <X size={16} aria-hidden />
             </button>
           </div>
-          <div className="overflow-y-auto px-4 py-3">{children}</div>
-          {footer && <div className="flex justify-end gap-2 border-t border-slate-200 px-4 py-3">{footer}</div>}
+          <div className="overflow-y-auto px-5 py-3">{children}</div>
+          {footer && <div className="flex justify-end gap-2 border-t border-slate-100 bg-slate-50/60 px-5 py-3">{footer}</div>}
         </div>
       )}
     </dialog>
@@ -241,18 +258,71 @@ export function ConfirmDialog({ open, onClose, onConfirm, title, impact, confirm
 
 // ── Badges & status ──────────────────────────────────────────────────────
 type Tone = "neutral" | "green" | "amber" | "red" | "blue" | "violet";
-const toneCls: Record<Tone, string> = {
-  neutral: "bg-slate-100 text-slate-700 ring-slate-300",
-  green: "bg-green-50 text-green-800 ring-green-300",
-  amber: "bg-amber-50 text-amber-800 ring-amber-300",
-  red: "bg-red-50 text-red-800 ring-red-300",
-  blue: "bg-blue-50 text-blue-800 ring-blue-300",
-  violet: "bg-violet-50 text-violet-800 ring-violet-300",
+/** Quiet status label: a coloured dot plus text (meaning never depends on colour alone). Red also colours the text. */
+const toneChip: Record<Tone, string> = {
+  neutral: "bg-slate-50 text-slate-700 ring-slate-200",
+  green: "bg-emerald-50 text-emerald-800 ring-emerald-200",
+  amber: "bg-amber-50 text-amber-800 ring-amber-200",
+  red: "bg-red-50 text-red-700 ring-red-200",
+  blue: "bg-sky-50 text-sky-800 ring-sky-200",
+  violet: "bg-violet-50 text-violet-800 ring-violet-200",
+};
+
+/** A company or person shown as a coloured initial tile; the colour is stable per name. */
+const AVATAR_TONES = ["bg-sky-100 text-sky-700", "bg-violet-100 text-violet-700", "bg-amber-100 text-amber-800", "bg-rose-100 text-rose-700", "bg-teal-100 text-teal-700", "bg-emerald-100 text-emerald-700", "bg-orange-100 text-orange-700", "bg-indigo-100 text-indigo-700", "bg-lime-100 text-lime-800", "bg-fuchsia-100 text-fuchsia-700"];
+export function avatarTone(name: string): string {
+  let h = 0;
+  for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return AVATAR_TONES[h % AVATAR_TONES.length];
+}
+export function Avatar({ name, size = 32, className }: { name: string | null | undefined; size?: number; className?: string }) {
+  const n = (name ?? "").trim();
+  const letter = n ? n.replace(/^the\s+/i, "")[0]!.toUpperCase() : "?";
+  return (
+    <span aria-hidden className={cx("grid shrink-0 place-items-center rounded-lg font-semibold", n ? avatarTone(n) : "bg-slate-100 text-slate-400", className)} style={{ width: size, height: size, fontSize: Math.round(size * 0.42) }}>
+      {letter}
+    </span>
+  );
+}
+
+const toneDot: Record<Tone, string> = {
+  neutral: "bg-slate-400",
+  green: "bg-emerald-500",
+  amber: "bg-amber-500",
+  red: "bg-red-500",
+  blue: "bg-sky-500",
+  violet: "bg-violet-500",
 };
 export function Badge({ tone = "neutral", children, title }: { tone?: Tone; children: React.ReactNode; title?: string }) {
   return (
-    <span title={title} className={cx("inline-flex items-center gap-1 whitespace-nowrap rounded px-1.5 py-0.5 text-xs font-medium ring-1 ring-inset", toneCls[tone])}>
+    <span
+      title={title}
+      className={cx(
+        "inline-flex h-5 items-center gap-1.5 whitespace-nowrap rounded-md px-1.5 text-[11.5px] font-medium ring-1 ring-inset",
+        toneChip[tone],
+      )}
+    >
+      <span aria-hidden className={cx("h-1.5 w-1.5 shrink-0 rounded-full", toneDot[tone])} />
       {children}
+    </span>
+  );
+}
+
+/** Small ⓘ that reveals an explanation on hover or keyboard focus, so long caveats don't crowd the screen. */
+export function InfoTip({ children, label = "More information" }: { children: React.ReactNode; label?: string }) {
+  const id = useId();
+  return (
+    <span className="group relative inline-flex align-middle">
+      <button type="button" aria-label={label} aria-describedby={id} className="rounded text-slate-400 hover:text-slate-700 focus-visible:text-slate-700">
+        <Info size={14} aria-hidden />
+      </button>
+      <span
+        id={id}
+        role="tooltip"
+        className="pointer-events-none invisible absolute left-1/2 top-full z-40 mt-1.5 w-72 -translate-x-1/2 rounded-md bg-slate-900 px-3 py-2 text-xs font-normal leading-relaxed text-white opacity-0 shadow-lg transition-opacity group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100"
+      >
+        {children}
+      </span>
     </span>
   );
 }
@@ -299,7 +369,7 @@ export function LoadingState({ label = "Loading…" }: { label?: string }) {
 }
 export function EmptyState({ title, description, action }: { title: string; description?: React.ReactNode; action?: React.ReactNode }) {
   return (
-    <div className="rounded-lg border border-dashed border-slate-300 bg-white p-6 text-center">
+    <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50/60 px-6 py-8 text-center">
       <p className="text-sm font-medium text-slate-800">{title}</p>
       {description && <p className="mx-auto mt-1 max-w-xl text-sm text-slate-600">{description}</p>}
       {action && <div className="mt-3 flex justify-center gap-2">{action}</div>}
@@ -329,9 +399,9 @@ export function ErrorState({ error, onRetry, title = "Something went wrong" }: {
   );
 }
 export function Notice({ tone = "blue", title, children }: { tone?: "blue" | "amber" | "red" | "green" | "neutral"; title?: string; children: React.ReactNode }) {
-  const cls = { blue: "border-blue-200 bg-blue-50 text-blue-900", amber: "border-amber-200 bg-amber-50 text-amber-900", red: "border-red-200 bg-red-50 text-red-900", green: "border-green-200 bg-green-50 text-green-900", neutral: "border-slate-200 bg-slate-50 text-slate-800" }[tone];
+  const cls = { blue: "border-indigo-100 bg-indigo-50/60 text-indigo-950", amber: "border-amber-200/70 bg-amber-50/70 text-amber-950", red: "border-red-200 bg-red-50 text-red-900", green: "border-emerald-200/70 bg-emerald-50/70 text-emerald-950", neutral: "border-slate-200 bg-slate-50 text-slate-800" }[tone];
   return (
-    <div className={cx("rounded-md border p-3 text-sm", cls)} role={tone === "red" ? "alert" : "note"}>
+    <div className={cx("rounded-lg border px-3.5 py-3 text-[13px]", cls)} role={tone === "red" ? "alert" : "note"}>
       {title && <p className="font-medium">{title}</p>}
       <div className={title ? "mt-0.5" : ""}>{children}</div>
     </div>
@@ -407,7 +477,7 @@ export function Table({ columns, rows, empty }: { columns: { key: string; label:
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-left text-sm">
-        <thead className="border-b border-slate-200 text-xs uppercase text-slate-500">
+        <thead className="border-b border-slate-200 text-xs text-slate-500">
           <tr>
             {columns.map((c) => (
               <th key={c.key} scope="col" className={cx("px-2 py-2 font-medium", c.className)}>
@@ -435,5 +505,5 @@ export function Table({ columns, rows, empty }: { columns: { key: string; label:
 /** Labels AI output that came from the test-fixture provider. */
 export function FixtureLabel({ isFixture }: { isFixture?: boolean }) {
   if (!isFixture) return null;
-  return <Badge tone="red">TEST FIXTURE — not real AI output</Badge>;
+  return <Badge tone="red">Test fixture: not real AI output</Badge>;
 }

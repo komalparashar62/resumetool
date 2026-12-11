@@ -1,4 +1,4 @@
-/** Client-side field definitions for Career Profile record forms (labels, input types, options). */
+/** Client-side field definitions for Career profile record forms (labels, input types, options). */
 
 export const PROFILE_TABS = ["overview", "experience", "projects", "evidence", "skills", "education", "stories", "preferences", "import", "mining"] as const;
 export type ProfileTab = (typeof PROFILE_TABS)[number];

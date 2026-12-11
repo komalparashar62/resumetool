@@ -76,7 +76,7 @@ function ProposalCard({ p, onReview, onReject }: { p: Proposal; onReview: () => 
     <div className="mt-2 rounded-md border border-dashed border-indigo-300 bg-indigo-50/40 p-2 text-sm">
       <div className="flex flex-wrap items-center gap-2">
         <Badge tone="violet">Proposed: {PROPOSAL_LABEL[p.type]}</Badge>
-        {p.status !== "pending" && <Badge tone={p.status === "accepted" ? "green" : "neutral"}>{p.status === "accepted" ? (p.type === "preference_note" ? "Saved as note" : "Saved as draft — review in Career Profile") : "Rejected"}</Badge>}
+        {p.status !== "pending" && <Badge tone={p.status === "accepted" ? "green" : "neutral"}>{p.status === "accepted" ? (p.type === "preference_note" ? "Saved as note" : "Saved as draft — review in Career profile") : "Rejected"}</Badge>}
       </div>
       <p className="mt-1 text-slate-800">{preview}</p>
       {p.status === "pending" && (
@@ -93,7 +93,7 @@ function ProposalCard({ p, onReview, onReject }: { p: Proposal; onReview: () => 
         <p className="mt-1 text-xs text-slate-600">
           Created a draft {p.payload.createdType}. It is not used anywhere until you review and approve it in{" "}
           <Link className="underline" href={p.payload.createdType === "story" ? "/profile?tab=stories" : "/profile"}>
-            Career Profile
+            Career profile
           </Link>
           .
         </p>
@@ -110,7 +110,10 @@ function ThreadView({ threadId, ctx, onChanged, onDeleted }: { threadId: string;
   const [review, setReview] = useState<{ messageId: string; p: Proposal; payload: Record<string, any> } | null>(null);
   const [deleting, setDeleting] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
-  useEffect(() => endRef.current?.scrollIntoView({ block: "end" }), [data?.messages.length]);
+  useEffect(() => {
+    // Braces matter: newer browsers return a Promise from scrollIntoView, and an effect must not return one.
+    endRef.current?.scrollIntoView({ block: "end" });
+  }, [data?.messages.length]);
 
   if (isLoading) return <LoadingState />;
   if (error) return <ErrorState error={error} onRetry={() => mutate()} />;
@@ -136,7 +139,7 @@ function ThreadView({ threadId, ctx, onChanged, onDeleted }: { threadId: string;
   const decide = async (messageId: string, p: Proposal, decision: "accept" | "reject", payload?: Record<string, any>) => {
     try {
       await api(`/api/career-chat/${threadId}/proposals`, { method: "POST", body: { messageId, proposalId: p.id, decision, payload } });
-      toast(decision === "accept" ? (p.type === "preference_note" ? "Note saved" : "Draft created — review it in Career Profile") : "Proposal rejected");
+      toast(decision === "accept" ? (p.type === "preference_note" ? "Note saved" : "Draft created — review it in Career profile") : "Proposal rejected");
       setReview(null);
       mutate();
     } catch (e) {
@@ -217,7 +220,7 @@ function ThreadView({ threadId, ctx, onChanged, onDeleted }: { threadId: string;
           <div className="mb-2">
             <ErrorState error={sendError} title="The assistant could not answer" />
             <p className="mt-1 text-xs text-slate-600">
-              Your message was saved. Manual alternative: add evidence or stories directly in <Link className="underline" href="/profile">Career Profile</Link>, or review the job in <Link className="underline" href="/jobs">Job Intelligence</Link>.
+              Your message was saved. Manual alternative: add evidence or stories directly in <Link className="underline" href="/profile">Career profile</Link>, or review the job in <Link className="underline" href="/jobs">Jobs</Link>.
             </p>
           </div>
         )}
@@ -258,8 +261,8 @@ function ThreadView({ threadId, ctx, onChanged, onDeleted }: { threadId: string;
           <div className="flex flex-col gap-2">
             <Notice tone="blue">
               {review.p.type === "preference_note"
-                ? "The note is saved in your assistant notes. Your preferences are not changed automatically — update them in Settings or Career Profile if you want."
-                : "This creates a DRAFT only. Drafts are never used for generation until you review, complete and approve them in Career Profile. Approved facts are not changed."}
+                ? "The note is saved in your assistant notes. Your preferences are not changed automatically — update them in Settings or Career profile if you want."
+                : "This creates a DRAFT only. Drafts are never used for generation until you review, complete and approve them in Career profile. Approved facts are not changed."}
             </Notice>
             {review.p.type === "evidence_draft" && (
               <>
@@ -286,7 +289,7 @@ function ThreadView({ threadId, ctx, onChanged, onDeleted }: { threadId: string;
         danger
         title="Delete conversation?"
         confirmLabel="Delete"
-        impact={<p>All messages in “{t.title}” will be deleted. Drafts already created from it stay in Career Profile.</p>}
+        impact={<p>All messages in “{t.title}” will be deleted. Drafts already created from it stay in Career profile.</p>}
         onConfirm={async () => {
           try {
             await api(`/api/career-chat/${threadId}`, { method: "DELETE" });
@@ -338,7 +341,7 @@ export function CareerChat() {
       {ctx.data && !ctx.data.ai.configured && (
         <div className="mb-3">
           <Notice tone="amber" title="No AI provider configured">
-            The assistant needs an AI provider (Settings → Providers). Your conversations are kept; you can still add evidence and stories manually in <Link className="underline" href="/profile">Career Profile</Link>.
+            The assistant needs an AI provider (Settings → Providers). Your conversations are kept; you can still add evidence and stories manually in <Link className="underline" href="/profile">Career profile</Link>.
           </Notice>
         </div>
       )}

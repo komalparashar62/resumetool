@@ -17,7 +17,7 @@ export function versionHref(v: { id: string; jobId: string | null }) {
   return v.jobId ? `/jobs/${v.jobId}/resume?v=${v.id}` : `/studio/resumes/${v.id}`;
 }
 
-/** Application Studio → Resume library: every version (job and base resumes), statuses and exports. */
+/** Resumes & writing → Resume library: every version (job and base resumes), statuses and exports. */
 export function ResumeLibrary() {
   const router = useRouter();
   const { data, error, isLoading, mutate } = useApi<Library>("/api/resumes");

@@ -5,7 +5,7 @@ export default async function InterviewsPage() {
   await requireUser();
   return (
     <HubPage
-      title="Interview Studio"
+      title="Interviews"
       description="Preparation plans, your STAR story bank, text mock interviews and real interview feedback."
       links={[
         { href: "/interviews/plans", title: "Preparation plans", description: "Per-job questions, answer outlines, schedules and checklists." },

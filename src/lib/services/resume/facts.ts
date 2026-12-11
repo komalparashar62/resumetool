@@ -273,9 +273,9 @@ export function assembleContact(userId: string, rules: LocaleRuleSet): { contact
   const links = (p?.links ?? []).filter((l) => /^https?:\/\//i.test(l.url)).slice(0, 4);
   const phone = p?.phone?.trim() || null;
   const email = p?.email?.trim() || null;
-  if (!name) warnings.push({ code: "contact_missing", message: "Your full name is not set in Career Profile." });
-  if (!email) warnings.push({ code: "contact_missing", message: "No email address in Career Profile; recruiters and ATS expect one." });
-  if (!phone) warnings.push({ code: "contact_missing", message: "No phone number in Career Profile." });
+  if (!name) warnings.push({ code: "contact_missing", message: "Your full name is not set in Career profile." });
+  if (!email) warnings.push({ code: "contact_missing", message: "No email address in Career profile; recruiters and ATS expect one." });
+  if (!phone) warnings.push({ code: "contact_missing", message: "No phone number in Career profile." });
   if (phone && !phone.startsWith("+") && /country code|\+\d/i.test(rules.contactConventions)) warnings.push({ code: "contact_phone_format", message: `This locale profile suggests a phone number with country code ("${rules.contactConventions}").` });
   return { contact: { name, email, phone, location, links }, warnings };
 }

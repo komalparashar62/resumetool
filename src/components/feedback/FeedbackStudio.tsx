@@ -9,8 +9,8 @@ import { FeedbackForm, OUTCOME_LABEL } from "./FeedbackForm";
 
 const KIND_LABEL: Record<string, string> = { evidence: "Draft evidence", story: "Draft story", prep_gap: "Prep gap for next interview" };
 const CREATED_LINK: Record<string, { href: string; label: string }> = {
-  evidence: { href: "/profile?tab=evidence", label: "Review in Career Profile → Evidence (draft, not used until you approve it)" },
-  story: { href: "/profile?tab=stories", label: "Review in Career Profile → Stories (draft)" },
+  evidence: { href: "/profile?tab=evidence", label: "Review in Career profile → Evidence (draft, not used until you approve it)" },
+  story: { href: "/profile?tab=stories", label: "Review in Career profile → Stories (draft)" },
   prep_task: { href: "/interviews/plans", label: "View in preparation plans" },
 };
 
@@ -49,7 +49,7 @@ function FeedbackCard({ f, jobs, aiConfigured, onChanged }: { f: any; jobs: JobO
     run(`p${suggestionIndex ?? "m"}`, async () => {
       const r = await api<any>(`/api/feedback/${f.id}/promote`, { body: { kind, suggestionIndex, text: text ?? null } });
       setCreated((c) => [...c, r.created]);
-      toast(r.created.type === "prep_task" ? "Added to your prep plan" : `Draft ${r.created.type} created — approve it in your Career Profile to use it`);
+      toast(r.created.type === "prep_task" ? "Added to your prep plan" : `Draft ${r.created.type} created — approve it in your Career profile to use it`);
       if (suggestionIndex === null) setManualText("");
       onChanged();
     });

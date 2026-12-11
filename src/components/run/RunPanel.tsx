@@ -3,7 +3,37 @@ import { useState } from "react";
 import Link from "next/link";
 import { mutate as globalMutate } from "swr";
 import { api, errorMessage, useApi } from "@/lib/client/api";
-import { Button, ErrorState, LoadingState, Notice, Section, TaskStatusBadge, formatDate, toast } from "@/components/ui";
+import { Check, ChevronDown, Circle, Minus, X } from "lucide-react";
+import { Button, ErrorState, LoadingState, Notice, Section, Spinner, TaskStatusBadge, cx, formatDate, toast } from "@/components/ui";
+
+const STEP_STATE: Record<string, string> = { not_started: "Not started", queued: "Queued", running: "Running", succeeded: "Done", partial: "Partial", failed: "Failed", stale: "Stale", cancelled: "Cancelled" };
+
+/** Status as an icon plus hidden text, so a long list of steps stays quiet. */
+function StepIcon({ status }: { status: string }) {
+  const label = STEP_STATE[status] ?? status;
+  return (
+    <span className="mt-0.5 grid h-[18px] w-[18px] shrink-0 place-items-center" title={label}>
+      <span className="sr-only">{label}:</span>
+      {status === "succeeded" ? (
+        <span className="grid h-[18px] w-[18px] place-items-center rounded-full bg-emerald-500 text-white">
+          <Check size={11} strokeWidth={3} aria-hidden />
+        </span>
+      ) : status === "failed" ? (
+        <span className="grid h-[18px] w-[18px] place-items-center rounded-full bg-red-600 text-white">
+          <X size={11} strokeWidth={3} aria-hidden />
+        </span>
+      ) : status === "running" || status === "queued" ? (
+        <Spinner className="h-3.5 w-3.5 text-indigo-600" />
+      ) : status === "cancelled" ? (
+        <span className="grid h-[18px] w-[18px] place-items-center rounded-full bg-slate-200 text-slate-500">
+          <Minus size={11} strokeWidth={3} aria-hidden />
+        </span>
+      ) : (
+        <Circle size={18} strokeWidth={1.5} className="text-slate-300" aria-hidden />
+      )}
+    </span>
+  );
+}
 
 interface RunStep {
   key: string;
@@ -55,6 +85,7 @@ export function RunPanel({ jobId }: { jobId: string }) {
     refreshInterval: (d) => (d?.run && (d.run.status === "running" || d.run.status === "queued") ? 2000 : 0),
   });
   const [busy, setBusy] = useState<string | null>(null);
+  const [showSteps, setShowSteps] = useState(false);
   const run = data?.run ?? null;
   const active = run && (run.status === "running" || run.status === "queued");
 
@@ -82,7 +113,7 @@ export function RunPanel({ jobId }: { jobId: string }) {
     return (
       <Section
         title="Prepare application"
-        description="One click runs requirement extraction, matching, a tailored resume draft with claim and recruiter reviews, company research and interview prep. Nothing is approved, submitted or sent for you."
+        description="One click extracts requirements, matches your evidence, drafts a tailored resume with claim and recruiter reviews, researches the company and prepares interview questions. Nothing is approved, submitted or sent for you."
       >
         <Button variant="primary" loading={busy === "start"} onClick={() => act("start")}>
           Prepare application
@@ -92,6 +123,8 @@ export function RunPanel({ jobId }: { jobId: string }) {
   }
 
   const failed = run.steps.filter((s) => s.status === "failed" || s.status === "cancelled");
+  const allDone = run.status === "succeeded";
+  const stepsOpen = !allDone || showSteps;
   return (
     <Section
       title="Application package"
@@ -110,7 +143,7 @@ export function RunPanel({ jobId }: { jobId: string }) {
                   Retry failed steps
                 </Button>
               )}
-              <Button variant="primary" loading={busy === "start"} onClick={() => act("start")}>
+              <Button loading={busy === "start"} onClick={() => act("start")}>
                 Prepare again
               </Button>
             </>
@@ -118,32 +151,40 @@ export function RunPanel({ jobId }: { jobId: string }) {
         </div>
       }
     >
-      <ol className="divide-y divide-slate-100" aria-label="Preparation steps">
-        {run.steps.map((s) => (
-          <li key={s.key} className="flex flex-wrap items-start justify-between gap-2 py-2">
-            <div className="min-w-0">
-              <p className="text-sm font-medium text-slate-800">{s.label}</p>
-              {s.error && <p className={s.status === "failed" ? "text-xs text-red-700" : "text-xs text-slate-500"}>{s.error}</p>}
-            </div>
-            <div className="flex items-center gap-2">
-              <TaskStatusBadge status={s.status} />
+      {allDone && (
+        <button type="button" onClick={() => setShowSteps((v) => !v)} aria-expanded={showSteps} className="flex items-center gap-2 text-[13px] text-slate-600 hover:text-slate-900">
+          <StepIcon status="succeeded" />
+          All {run.steps.length} steps done
+          <ChevronDown size={14} aria-hidden className={cx("text-slate-400 transition-transform", showSteps && "rotate-180")} />
+          <span className="sr-only">{showSteps ? "Hide steps" : "Show steps"}</span>
+        </button>
+      )}
+      {stepsOpen && (
+        <ol className={cx("divide-y divide-slate-100", allDone && "mt-2")} aria-label="Preparation steps">
+          {run.steps.map((s) => (
+            <li key={s.key} className="flex items-start gap-3 py-2">
+              <StepIcon status={s.status} />
+              <div className="min-w-0 flex-1">
+                <p className="text-[13px] font-medium text-slate-800">{s.label}</p>
+                {s.error && <p className={s.status === "failed" ? "text-[12px] text-red-700" : "text-[12px] text-slate-500"}>{s.error}</p>}
+              </div>
               {s.status === "succeeded" && (
-                <Link className="text-xs font-medium text-blue-700 underline" href={`/jobs/${jobId}/${STEP_LINK[s.key] ?? ""}`}>
+                <Link className="text-[12px] text-slate-500 hover:text-indigo-700 hover:underline" href={`/jobs/${jobId}/${STEP_LINK[s.key] ?? ""}`}>
                   Open
                 </Link>
               )}
               {!active && (s.status === "failed" || s.status === "cancelled") && (
-                <Button className="px-2 py-0.5 text-xs" loading={busy === `retry${s.key}`} onClick={() => act("retry", [s.key])}>
+                <Button className="h-7 px-2 text-xs" loading={busy === `retry${s.key}`} onClick={() => act("retry", [s.key])}>
                   Retry
                 </Button>
               )}
-            </div>
-          </li>
-        ))}
-      </ol>
+            </li>
+          ))}
+        </ol>
+      )}
       {run.nextAction && (
-        <div className="mt-3">
-          <Notice tone={run.status === "succeeded" ? "green" : "amber"} title="Next step">
+        <div className="mt-4">
+          <Notice tone={run.status === "succeeded" ? "neutral" : "amber"} title="Next step">
             {run.nextAction}
           </Notice>
         </div>

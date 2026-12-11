@@ -227,7 +227,7 @@ async function produce(userId: string, jobId: string | null, opts: GenerateOpts,
   const rule = resolveLocale(userId, job, opts.localeCode);
   const { ctx } = loadFacts(userId);
   if (!ctx.experiences.length && !ctx.evidence.length && !ctx.education.length) {
-    throw badRequest("No approved career facts yet. Approve experience and evidence in Career Profile before building a resume.");
+    throw badRequest("No approved career facts yet. Approve experience and evidence in Career profile before building a resume.");
   }
   const jc = loadJobContext(userId, job);
   const plan = buildPlan(ctx, jc, rule.rules);

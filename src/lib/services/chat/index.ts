@@ -277,7 +277,7 @@ export function decideProposal(userId: string, threadId: string, input: z.infer<
       if (!claim) throw badRequest("The evidence draft needs a claim.");
       const id = newId();
       db.insert(schema.evidence)
-        .values({ id, userId, parentType: "general", kind: "achievement", claim, skillNames: Array.isArray(payload.skillNames) ? payload.skillNames.map(String) : [], supportingNote: "Proposed in career chat — review, add details and approve in Career Profile before it is used.", status: "draft", source: "chat", createdAt: now, updatedAt: now })
+        .values({ id, userId, parentType: "general", kind: "achievement", claim, skillNames: Array.isArray(payload.skillNames) ? payload.skillNames.map(String) : [], supportingNote: "Proposed in career chat — review, add details and approve in Career profile before it is used.", status: "draft", source: "chat", createdAt: now, updatedAt: now })
         .run();
       const row = db.select().from(schema.evidence).where(eq(schema.evidence.id, id)).get()!;
       recordEvidenceRevision(userId, row);

@@ -5,7 +5,7 @@ export default async function StudioPage() {
   await requireUser();
   return (
     <HubPage
-      title="Application Studio"
+      title="Resumes & writing"
       description="Resumes, country templates, exports, outreach, LinkedIn drafts, screening answers and portfolio pieces. Everything is generated from approved evidence and stays editable."
       links={[
         { href: "/studio/resumes", title: "Resume library", description: "All resume versions, exports, validation status and comparisons." },

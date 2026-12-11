@@ -151,7 +151,7 @@ export async function suggestFromFeedback(userId: string, id: string) {
 
 /**
  * Explicit user action: create a DRAFT evidence row, DRAFT story, or prep task from a suggestion (or from the user's
- * own text — the manual path). Drafts are never used as facts until approved in the Career Profile.
+ * own text — the manual path). Drafts are never used as facts until approved in the Career profile.
  */
 export function promoteSuggestion(userId: string, id: string, input: { kind: SuggestionKind; text?: string | null; suggestionIndex?: number | null }) {
   const f = getFeedback(userId, id);

@@ -7,7 +7,7 @@ export default async function TeardownsPage({ searchParams }: { searchParams: Pr
   const sp = await searchParams;
   return (
     <div>
-      <PageHeader title="Product teardowns" description="Structured product analysis for a target employer, separating sourced observations from hypotheses." actions={<ButtonLink href="/companies">Company Intelligence</ButtonLink>} />
+      <PageHeader title="Product teardowns" description="Structured product analysis for a target employer, separating sourced observations from hypotheses." actions={<ButtonLink href="/companies">Companies</ButtonLink>} />
       <TeardownList initialJobId={typeof sp.jobId === "string" ? sp.jobId : null} />
     </div>
   );

@@ -27,6 +27,7 @@
     "dejavu-fonts-ttf": "^2.37.3",
     "docx": "^9.16.2",
     "drizzle-orm": "^0.45.4",
+    "lucide-react": "^1.90.0",
     "mammoth": "^1.13.1",
     "next": "^16.5.1",
     "node-html-parser": "^9.0.16",

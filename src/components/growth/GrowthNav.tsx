@@ -13,7 +13,7 @@ const LINKS = [
 export function GrowthNav() {
   const path = usePathname();
   return (
-    <nav aria-label="Career Growth sections" className="mb-4 flex flex-wrap gap-1 border-b border-slate-200">
+    <nav aria-label="Growth sections" className="mb-4 flex flex-wrap gap-1 border-b border-slate-200">
       {LINKS.map((l) => {
         const active = path === l.href || path.startsWith(l.href + "/");
         return (

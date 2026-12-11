@@ -92,7 +92,7 @@ function suggestNextAction(userId: string, run: Run): string {
   const searchMissing = errors.some((e) => /web search is not configured|no web search provider/i.test(e));
   const fixes: string[] = [];
   if (aiMissing) fixes.push("configure an AI provider in Settings → Providers (or continue manually)");
-  if (!approvedEvidence) fixes.push("approve your experience and evidence in Career Profile so matching and resume drafting have facts to use");
+  if (!approvedEvidence) fixes.push("approve your experience and evidence in Career profile so matching and resume drafting have facts to use");
   if (searchMissing) fixes.push("add a web search provider in Settings → Providers (Tavily has a free tier), or paste sources and notes into Company research");
   if (fixes.length) {
     const list = fixes.length === 1 ? fixes[0] : `${fixes.slice(0, -1).join("; ")}; and ${fixes[fixes.length - 1]}`;

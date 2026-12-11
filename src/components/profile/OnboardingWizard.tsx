@@ -49,7 +49,7 @@ export function OnboardingWizard({ alreadyCompleted }: { alreadyCompleted: boole
   };
   return (
     <div>
-      <PageHeader title="Set up your career profile" description="A few minutes now makes every resume and analysis grounded in facts you have approved. You can revisit any step later from Career Profile." />
+      <PageHeader title="Set up your career profile" description="A few minutes now makes every resume and analysis grounded in facts you have approved. You can revisit any step later from Career profile." />
       {alreadyCompleted && step === 0 && <div className="mb-4"><Notice tone="neutral">You completed onboarding before. You can run through it again to import more information.</Notice></div>}
       <ol className="mb-5 flex flex-wrap gap-2" aria-label="Onboarding progress">
         {STEPS.map((s, i) => (
@@ -121,7 +121,7 @@ export function OnboardingWizard({ alreadyCompleted }: { alreadyCompleted: boole
             <ButtonLink href="/jobs/new" variant="primary">
               Paste a job description
             </ButtonLink>
-            <ButtonLink href="/profile">Open Career Profile</ButtonLink>
+            <ButtonLink href="/profile">Open Career profile</ButtonLink>
             <ButtonLink href="/profile?tab=mining">Mine more evidence</ButtonLink>
           </div>
         </Section>

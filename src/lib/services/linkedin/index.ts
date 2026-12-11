@@ -55,7 +55,7 @@ export function getLinkedInDetail(userId: string, id: string) {
 /** Generate headline options, an About draft and per-experience drafts from APPROVED facts only. Never posts anything. */
 export async function generateLinkedIn(userId: string, input: { targetRole?: string | null; tone?: string | null; headlineCount?: number | null }) {
   const ctx = loadApprovedContext(userId);
-  if (!ctx.experiences.length && !ctx.evidence.length) throw badRequest("Approve at least one experience or evidence item in your Career Profile first.");
+  if (!ctx.experiences.length && !ctx.evidence.length) throw badRequest("Approve at least one experience or evidence item in your Career profile first.");
   const ids = new IdMap();
   const facts = formatContextForPrompt(ctx, ids);
   const experienceAliases = ctx.experiences.map((e) => ids.alias(e.id, "EX"));

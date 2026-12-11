@@ -98,7 +98,7 @@ export function SkillGaps() {
       {isLoading && !data && <LoadingState />}
       {error && <ErrorState error={error} onRetry={() => mutate()} />}
       {data && data.candidates.length === 0 && (
-        <EmptyState title="No saved jobs yet" description="Save and analyse a few jobs first; skill gaps are aggregated from their requirement classifications." action={<ButtonLink href="/jobs">Go to Job Intelligence</ButtonLink>} />
+        <EmptyState title="No saved jobs yet" description="Save and analyse a few jobs first; skill gaps are aggregated from their requirement classifications." action={<ButtonLink href="/jobs">Go to Jobs</ButtonLink>} />
       )}
       {data && data.candidates.length > 0 && (
         <div className="flex flex-col gap-4">
@@ -182,7 +182,7 @@ export function SkillGaps() {
               </p>
               <p className="mt-1 text-xs text-slate-500">{data.method}</p>
               <p className="mt-1 text-xs text-slate-500">
-                Target roles used for the boost: {data.targetRoles.length ? data.targetRoles.join(", ") : <>none — set them in <Link className="underline" href="/profile">Career Profile → Preferences</Link></>}.
+                Target roles used for the boost: {data.targetRoles.length ? data.targetRoles.join(", ") : <>none — set them in <Link className="underline" href="/profile">Career profile → Preferences</Link></>}.
               </p>
               {data.sample.excluded.length > 0 && (
                 <Notice tone="amber" title="Excluded from the sample">
@@ -324,7 +324,7 @@ export function SkillGaps() {
                     </tbody>
                   </table>
                 </div>
-                <p className="mt-2 text-xs text-slate-500">A documentation gap means related experience may exist but your approved evidence does not show it clearly — consider documenting real work in Career Profile. A skill gap means no supporting evidence was found.</p>
+                <p className="mt-2 text-xs text-slate-500">A documentation gap means related experience may exist but your approved evidence does not show it clearly — consider documenting real work in Career profile. A skill gap means no supporting evidence was found.</p>
               </Section>
             </>
           )}

@@ -165,6 +165,17 @@ describe("detection and filters", () => {
     expect(matchesQuery(jobs[0], "backend")).toBe(true);
     expect(matchesQuery(jobs[0], "designer")).toBe(false);
   });
+  it("query matching needs every key word, ignores seniority words and accepts alternatives", () => {
+    const pm = { title: "Product Manager, Payments", department: "Product" } as Parameters<typeof matchesQuery>[0];
+    const em = { title: "Engineering Manager", department: "Engineering" } as Parameters<typeof matchesQuery>[0];
+    expect(matchesQuery(pm, "product manager")).toBe(true);
+    expect(matchesQuery(em, "product manager")).toBe(false);
+    expect(matchesQuery(pm, "senior product manager")).toBe(true);
+    expect(matchesQuery(pm, "PM")).toBe(true);
+    expect(matchesQuery(em, "designer, engineering manager")).toBe(true);
+    expect(matchesQuery(em, "designer or analyst")).toBe(false);
+    expect(matchesQuery(em, "")).toBe(true);
+  });
   it("restricted platforms are recognised (never fetched)", () => {
     expect(isRestrictedHost("https://www.linkedin.com/jobs/view/1")).toBe(true);
     expect(isRestrictedHost("https://uk.indeed.com/viewjob?jk=1")).toBe(true);

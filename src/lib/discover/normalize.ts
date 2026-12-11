@@ -302,13 +302,29 @@ export function dedupeBatch(jobs: NormalizedJob[]): NormalizedJob[] {
 // ── Query & filters ──────────────────────────────────────────────────────
 
 /** Board listings contain every job; keep those whose title/department mention any query word. Empty query keeps all. */
+const QUERY_STOP = new Set(["and", "the", "of", "in", "job", "jobs", "role", "roles", "position"]);
+/** Seniority words narrow nothing on their own: "senior product manager" still finds "Product Manager". */
+const QUERY_SOFT = new Set(["senior", "sr", "junior", "jr", "lead", "staff", "principal", "head", "associate", "mid"]);
+const QUERY_ALIASES: Record<string, string> = { pm: "product manager", swe: "software engineer", sde: "software engineer", ml: "machine learning", ux: "ux designer" };
+
+/**
+ * Does a board listing match the search? Alternatives split on "," or " or " (any may match);
+ * within one alternative every meaningful word must appear in the title or department.
+ */
 export function matchesQuery(j: NormalizedJob, query: string): boolean {
-  const words = normalizeTerm(query)
-    .split(" ")
-    .filter((w) => w.length >= 2 && !["and", "or", "the", "of", "in", "job", "jobs", "role"].includes(w));
-  if (!words.length) return true;
-  const hay = normalizeTerm(`${j.title} ${j.department ?? ""}`);
-  return words.some((w) => hay.split(" ").includes(w));
+  const hay = new Set(normalizeTerm(`${j.title} ${j.department ?? ""}`).split(" "));
+  const alternatives = query
+    .split(/,|\bor\b|\|/i)
+    .map((alt) => {
+      const expanded = normalizeTerm(alt)
+        .split(" ")
+        .map((w) => QUERY_ALIASES[w] ?? w)
+        .join(" ");
+      return expanded.split(" ").filter((w) => w.length >= 2 && !QUERY_STOP.has(w) && !QUERY_SOFT.has(w));
+    })
+    .filter((words) => words.length);
+  if (!alternatives.length) return true;
+  return alternatives.some((words) => words.every((w) => hay.has(w)));
 }
 
 const COUNTRY_ALIASES: Record<string, string[]> = {

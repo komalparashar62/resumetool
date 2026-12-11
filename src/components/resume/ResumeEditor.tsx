@@ -43,7 +43,7 @@ export function ResumeEditor({
   return (
     <div className="space-y-4">
       <fieldset className="rounded-md border border-slate-200 p-3" disabled={readOnly}>
-        <legend className="px-1 text-sm font-medium text-slate-800">Contact (from Career Profile per locale rules)</legend>
+        <legend className="px-1 text-sm font-medium text-slate-800">Contact (from Career profile per locale rules)</legend>
         <div className="grid gap-2 sm:grid-cols-2">
           {(["name", "email", "phone", "location"] as const).map((k) => (
             <Field key={k} label={k[0].toUpperCase() + k.slice(1)}>

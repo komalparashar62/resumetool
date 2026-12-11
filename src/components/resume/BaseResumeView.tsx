@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ResumeVersionView } from "./ResumeVersionView";
 
-/** Standalone view for a base resume version (no job) in the Application Studio. */
+/** Standalone view for a base resume version (no job) in the Resumes & writing. */
 export function BaseResumeView({ versionId }: { versionId: string }) {
   const router = useRouter();
   return (

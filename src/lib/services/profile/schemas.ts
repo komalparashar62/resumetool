@@ -1,4 +1,4 @@
-/** Zod input schemas for Career Profile records (shared by routes and services). */
+/** Zod input schemas for Career profile records (shared by routes and services). */
 import { z } from "zod";
 import { normalizePartialDate } from "./pure";
 

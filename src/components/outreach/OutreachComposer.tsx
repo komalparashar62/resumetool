@@ -108,7 +108,7 @@ export function OutreachComposer({ jobId: fixedJobId, jobs, evidence, aiConfigur
               ))}
             </div>
           ) : (
-            <p className="text-sm text-slate-600">No approved evidence yet. Approve evidence in your Career Profile so drafts can cite it.</p>
+            <p className="text-sm text-slate-600">No approved evidence yet. Approve evidence in your Career profile so drafts can cite it.</p>
           )}
         </fieldset>
         <Field label="Your draft (optional)" hint="Used as a starting point for AI variants, or saved as-is as a manual draft.">

@@ -65,7 +65,7 @@ export function PortfolioStudio({ aiConfigured }: { aiConfigured: boolean }) {
                       ))}
                     </ul>
                   ) : (
-                    <EmptyState title="No approved projects" description="Approve at least one project in your Career Profile." action={<Link className="text-sm text-indigo-700 underline" href="/profile?tab=projects">Open Career Profile</Link>} />
+                    <EmptyState title="No approved projects" description="Approve at least one project in your Career profile." action={<Link className="text-sm text-indigo-700 underline" href="/profile?tab=projects">Open Career profile</Link>} />
                   )}
                 </fieldset>
                 <Field label="Format">{(id) => <Select id={id} value={type} onChange={(e) => setType(e.target.value as PortfolioType)} options={PORTFOLIO_TYPES.map((t) => ({ value: t, label: PORTFOLIO_TYPE_LABEL[t] }))} />}</Field>

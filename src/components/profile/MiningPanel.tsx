@@ -186,7 +186,7 @@ function QuestionCard({ q, onChanged, evidenceById }: { q: any; onChanged: () =>
               </ul>
             </Notice>
           )}
-          {q.gapType === "missing_skill" && <Notice tone="neutral">This looks like a skill or experience gap rather than missing documentation. Consider it in Career Growth instead of claiming it.</Notice>}
+          {q.gapType === "missing_skill" && <Notice tone="neutral">This looks like a skill or experience gap rather than missing documentation. Consider it in Growth instead of claiming it.</Notice>}
           {draft ? (
             <div className="flex flex-wrap items-center gap-2 text-sm">
               Draft evidence: <span className="font-medium">{draft.claim}</span> <ApprovalBadge status={draft.status} />

@@ -120,7 +120,7 @@ export function checkResumeContent(content: ResumeContent, facts: FactIndex): Re
   const usedExp = new Set(content.sections.filter((s) => s.type === "experience").flatMap((s) => s.items.map((i) => i.sourceId).filter(Boolean)));
   for (const e of facts.experiences) {
     if (!usedExp.has(e.id)) continue;
-    if (e.startDate && e.endDate && !e.isCurrent && e.endDate < e.startDate) out.push({ code: "conflicting_dates", message: `"${e.title}" ends (${e.endDate}) before it starts (${e.startDate}). Fix the dates in Career Profile.` });
+    if (e.startDate && e.endDate && !e.isCurrent && e.endDate < e.startDate) out.push({ code: "conflicting_dates", message: `"${e.title}" ends (${e.endDate}) before it starts (${e.startDate}). Fix the dates in Career profile.` });
     if (e.isCurrent && e.endDate) out.push({ code: "conflicting_dates", message: `"${e.title}" is marked current but also has an end date (${e.endDate}).` });
   }
   return out;

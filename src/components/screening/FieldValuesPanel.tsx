@@ -14,7 +14,7 @@ interface FieldValue {
 export function FieldValuesPanel() {
   const { data, error, isLoading, mutate } = useApi<{ fields: FieldValue[] }>("/api/field-values");
   return (
-    <Section title="Copyable field values" description="Copy these into application forms yourself. Edit them in your Career Profile and Settings → Preferences.">
+    <Section title="Copyable field values" description="Copy these into application forms yourself. Edit them in your Career profile and Settings → Preferences.">
       {isLoading && <LoadingState />}
       {!!error && <ErrorState error={error} onRetry={() => mutate()} />}
       {data && (

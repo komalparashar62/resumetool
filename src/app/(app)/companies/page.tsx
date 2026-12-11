@@ -7,7 +7,7 @@ export default async function CompaniesPage() {
   await requireUser();
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader title="Company Intelligence" description="Saved, source-backed company research, international comparison and product teardowns." />
+      <PageHeader title="Companies" description="Saved, source-backed company research, international comparison and product teardowns." />
       <ul className="grid gap-3 sm:grid-cols-2">
         <li>
           <Link href="/companies/countries" className="block h-full rounded-lg border border-slate-200 bg-white p-4 hover:border-indigo-300 hover:bg-indigo-50/40">

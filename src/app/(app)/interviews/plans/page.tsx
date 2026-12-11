@@ -6,7 +6,7 @@ export default async function InterviewPlansPage() {
   await requireUser();
   return (
     <div>
-      <PageHeader title="Preparation plans" description="Interview preparation for each job: next interview date, checklist completion and whether inputs changed." actions={<ButtonLink href="/interviews">Interview Studio</ButtonLink>} />
+      <PageHeader title="Preparation plans" description="Interview preparation for each job: next interview date, checklist completion and whether inputs changed." actions={<ButtonLink href="/interviews">Interviews</ButtonLink>} />
       <PlansList />
     </div>
   );
