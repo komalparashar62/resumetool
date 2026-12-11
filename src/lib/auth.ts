@@ -54,7 +54,7 @@ export async function startSession(userId: string) {
   jar.set(SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.COOKIE_SECURE === "true",
+    secure: process.env.COOKIE_SECURE === "true" || !!process.env.VERCEL,
     path: "/",
     expires: expiresAt,
   });

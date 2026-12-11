@@ -1,4 +1,5 @@
 import { Check, Lock } from "lucide-react";
+import { storageIsTemporary } from "@/lib/paths";
 
 /** A small, true-to-the-product preview: the same pieces the app shows after you sign in. */
 function ProductPreview() {
@@ -55,7 +56,14 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           <span className="text-[16px] font-semibold tracking-tight text-slate-900">CareerOS</span>
         </div>
         <div className="flex flex-1 items-center py-10">
-          <div className="mx-auto w-full max-w-[360px]">{children}</div>
+          <div className="mx-auto w-full max-w-[360px]">
+            {storageIsTemporary() && (
+              <p role="alert" className="mb-6 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[12.5px] text-red-900">
+                <strong>Temporary storage:</strong> this hosting has no permanent disk, so accounts and data can be wiped without warning.
+              </p>
+            )}
+            {children}
+          </div>
         </div>
         <p className="flex items-center gap-1.5 text-[12px] text-slate-500">
           <Lock size={13} aria-hidden />

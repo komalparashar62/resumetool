@@ -3,6 +3,7 @@ import { requireUser } from "@/lib/auth";
 import { getAIStatus } from "@/lib/ai/provider";
 import { Sidebar } from "@/components/shell/Sidebar";
 import { MobileNav } from "@/components/shell/MobileNav";
+import { storageIsTemporary } from "@/lib/paths";
 
 /** App frame: the menu sits on the grey canvas; each page is a white sheet beside it. */
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -20,6 +21,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <div className="bg-red-700 px-4 py-1 text-center text-[12px] font-medium text-white sm:py-1.5 sm:text-[13px]" role="note">
               Test mode<span className="hidden sm:inline">: AI and search results come from built-in test fixtures, not real providers</span>
               <span className="sm:hidden">: fixture data, not real AI</span>.
+            </div>
+          )}
+          {storageIsTemporary() && (
+            <div className="border-b border-red-200 bg-red-50 px-4 py-2 text-[13px] text-red-900" role="alert">
+              <strong>Temporary storage:</strong> this hosting has no permanent disk, so your account and everything you add can be wiped without warning. Keep nothing here you would mind losing.
             </div>
           )}
           {!ai.configured && (
