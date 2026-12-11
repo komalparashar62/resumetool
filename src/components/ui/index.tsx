@@ -172,7 +172,7 @@ export function Tabs({ tabs, active, onChange, label }: { tabs: { id: string; la
     refs.current[n]?.focus();
   };
   return (
-    <div role="tablist" aria-label={label} className="mb-5 flex flex-wrap gap-x-1 border-b border-slate-200">
+    <div role="tablist" aria-label={label} className="tab-row mb-5 gap-x-1">
       {tabs.map((t, i) => (
         <button
           key={t.id}

@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 import { cx } from "@/components/ui";
 
 const TABS = [
@@ -15,8 +16,15 @@ const TABS = [
 
 export function JobTabs({ jobId }: { jobId: string }) {
   const path = usePathname();
+  const navRef = useRef<HTMLElement>(null);
+  // On phones the row scrolls sideways: bring the current tab into view without moving the page.
+  useEffect(() => {
+    const nav = navRef.current;
+    const el = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (nav && el) nav.scrollLeft += el.getBoundingClientRect().left - nav.getBoundingClientRect().left - (nav.clientWidth - el.clientWidth) / 2;
+  }, [path]);
   return (
-    <nav aria-label="Job workspace" className="mb-6 flex flex-wrap gap-x-1 border-b border-slate-200">
+    <nav ref={navRef} aria-label="Job workspace" className="tab-row mb-6 gap-x-1">
       {TABS.map((t) => {
         const href = `/jobs/${jobId}${t.seg ? "/" + t.seg : ""}`;
         const active = t.seg ? path.startsWith(href) : path === href;

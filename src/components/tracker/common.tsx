@@ -38,7 +38,7 @@ const NAV = [
 export function TrackerNav() {
   const path = usePathname();
   return (
-    <nav aria-label="Application tracker" className="mb-6 flex flex-wrap gap-x-1 border-b border-slate-200">
+    <nav aria-label="Application tracker" className="tab-row mb-6 gap-x-1">
       {NAV.map((n) => {
         const active = n.href === "/tracker" ? path === "/tracker" : path.startsWith(n.href);
         return (

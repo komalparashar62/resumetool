@@ -7,7 +7,8 @@ export default async function LoginPage() {
   if (await getSessionUser()) redirect("/");
   return (
     <>
-      <h1 className="mb-4 text-xl font-semibold">Sign in</h1>
+      <h1 className="text-[26px] font-semibold tracking-tight text-slate-900">Welcome back</h1>
+      <p className="mb-7 mt-1 text-[14px] text-slate-500">Sign in to pick up your job search where you left it.</p>
       <AuthForm mode="login" />
     </>
   );

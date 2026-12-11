@@ -217,10 +217,10 @@ export function PipelineClient() {
           <Search size={14} aria-hidden className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
           <Input aria-label="Search role or company" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search role or company" className="pl-8" />
         </div>
-        <div className="w-36">
+        <div className="min-w-0 flex-1 sm:w-36 sm:flex-none">
           <Select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)} options={[{ value: "", label: "All statuses" }, ...JOB_STATUSES.map((s) => ({ value: s, label: JOB_STATUS_LABEL[s] }))]} />
         </div>
-        <div className="w-48">
+        <div className="min-w-0 flex-1 sm:w-48 sm:flex-none">
           <Select aria-label="Sort" value={sort} onChange={(e) => setSort(e.target.value)} options={SORTS} />
         </div>
         <Button variant={moreCount ? "secondary" : "ghost"} onClick={() => setMoreOpen((v) => !v)} aria-expanded={moreOpen} aria-controls="more-filters">

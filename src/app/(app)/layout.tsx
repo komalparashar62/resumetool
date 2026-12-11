@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { getAIStatus } from "@/lib/ai/provider";
 import { Sidebar } from "@/components/shell/Sidebar";
+import { MobileNav } from "@/components/shell/MobileNav";
 
 /** App frame: the menu sits on the grey canvas; each page is a white sheet beside it. */
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -13,14 +14,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <Sidebar userName={user.displayName} />
       </aside>
       <div className="flex min-w-0 flex-1 flex-col md:py-2 md:pr-2">
-        <details className="border-b border-slate-200 bg-[#f1f2f9] md:hidden">
-          <summary className="cursor-pointer px-4 py-3 text-sm font-medium">Menu</summary>
-          <Sidebar userName={user.displayName} />
-        </details>
+        <MobileNav userName={user.displayName} />
         <div className="flex min-h-full flex-1 flex-col overflow-hidden bg-white md:rounded-xl md:border md:border-slate-200">
           {ai.isFixture && (
-            <div className="bg-red-700 px-4 py-1.5 text-center text-[13px] font-medium text-white" role="note">
-              Test mode: AI and search results come from built-in test fixtures, not real providers.
+            <div className="bg-red-700 px-4 py-1 text-center text-[12px] font-medium text-white sm:py-1.5 sm:text-[13px]" role="note">
+              Test mode<span className="hidden sm:inline">: AI and search results come from built-in test fixtures, not real providers</span>
+              <span className="sm:hidden">: fixture data, not real AI</span>.
             </div>
           )}
           {!ai.configured && (

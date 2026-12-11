@@ -13,11 +13,11 @@ const LINKS = [
 export function GrowthNav() {
   const path = usePathname();
   return (
-    <nav aria-label="Growth sections" className="mb-4 flex flex-wrap gap-1 border-b border-slate-200">
+    <nav aria-label="Growth sections" className="tab-row mb-6 gap-x-1">
       {LINKS.map((l) => {
         const active = path === l.href || path.startsWith(l.href + "/");
         return (
-          <Link key={l.href} href={l.href} aria-current={active ? "page" : undefined} className={cx("-mb-px border-b-2 px-3 py-2 text-sm", active ? "border-indigo-600 font-medium text-indigo-700" : "border-transparent text-slate-600 hover:text-slate-900")}>
+          <Link key={l.href} href={l.href} aria-current={active ? "page" : undefined} className={cx("-mb-px border-b-2 px-2.5 py-2 text-[13px] transition-colors", active ? "border-indigo-600 font-medium text-slate-900" : "border-transparent text-slate-500 hover:text-slate-900")}>
             {l.label}
           </Link>
         );

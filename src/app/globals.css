@@ -74,3 +74,33 @@ mark.hl-active { outline: 2px solid #4f46e5; }
 
 .prose-plain p { margin: 0.4rem 0; }
 .prose-plain ul { list-style: disc; padding-left: 1.25rem; }
+
+/* Tab rows stay on one line and scroll sideways on narrow screens instead of wrapping into a stack.
+   The underline is drawn with an inset shadow so the active tab's border sits on it without overflowing. */
+.tab-row {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  border-bottom: 0;
+  box-shadow: inset 0 -1px 0 var(--color-slate-200);
+}
+.tab-row::-webkit-scrollbar {
+  display: none;
+}
+.tab-row > * {
+  flex-shrink: 0;
+  white-space: nowrap;
+  margin-bottom: 0;
+}
+
+/* Phone menu slides in from the left; skipped when reduced motion is requested. */
+@keyframes menu-in {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+.mobile-menu-panel { animation: menu-in 180ms ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .mobile-menu-panel { animation: none; }
+}
